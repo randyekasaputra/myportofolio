@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useContext, createContext } from 'react';
 import { createRoot } from 'react-dom/client';
 import { motion, AnimatePresence, MotionConfig, useScroll, useTransform, useSpring, useReducedMotion, useAnimationFrame, useInView } from 'framer-motion';
-import { ArrowUpRight, ArrowDown, ArrowRight, Play, X, Menu, Mail, Phone, MapPin, Instagram, Github, Pause, Search, Plus, Minus, ChevronLeft, ChevronRight, ExternalLink, Download } from 'lucide-react';
+import { ArrowUpRight, ArrowDown, ArrowRight, Play, X, Menu, Mail, Phone, MapPin, Instagram, Github, Pause, Search, Plus, Minus, ChevronLeft, ChevronRight, ExternalLink, Download, Volume2, VolumeX } from 'lucide-react';
 import archive from './data/projects.json';
 import brands from './data/brands.json';
 import './styles.css';
@@ -12,16 +12,40 @@ const categories = ['Semua', 'Websites'];
 const featured = archive;
 const experiences = [
   {
-    date: '2026 · SEKARANG',
-    title: 'Software Engineer',
-    place: 'BPS Kabupaten Bone',
-    text: 'Mengembangkan dan memelihara aplikasi web serta integrasi layanan digital untuk optimalisasi pengelolaan data dan pelayanan publik.'
+    date: '2026 – 2027',
+    title: 'Staff Kementerian Luar Negeri',
+    place: 'BEM Unisnu',
+    text: 'Menjalin komunikasi eksternal, membangun relasi antarlembaga mahasiswa, serta mengoordinasikan kerja sama dan delegasi organisasi di tingkat eksternal.'
+  },
+  {
+    date: '2025 – 2027',
+    title: 'Ketua',
+    place: 'IPNU PR Suwawal Timur',
+    text: 'Memimpin dan mengarahkan jalannya organisasi pimpinan ranting, mengoordinasikan program kerja kepemudaan dan kaderisasi, serta membangun sinergi antaranggota.'
   },
   {
     date: '2025 – 2026',
-    title: 'UI/UX Designer',
-    place: 'ZeeTech',
-    text: 'Merancang arsitektur informasi, wireframe, design system, dan prototipe antarmuka interaktif yang berfokus pada kenyamanan pengguna.'
+    title: 'Pimpinan Umum',
+    place: 'LPM Lensa Media',
+    text: 'Memimpin arah strategis organisasi pers mahasiswa, mengawasi manajemen internal, serta memastikan keberlanjutan program kerja dan independensi media kampus.'
+  },
+  {
+    date: '2024 – 2025',
+    title: 'Pimpinan Redaksi',
+    place: 'LPM Lensa Media',
+    text: 'Mengelola alur produksi konten jurnalistik, menyunting naskah berita maupun opini, dan mengarahkan tim redaksi dalam peliputan isu kampus dan masyarakat.'
+  },
+  {
+    date: '2022 – 2024',
+    title: 'Sekretaris Kaderisasi',
+    place: 'PAC IPNU Pakis Aji',
+    text: 'Mengadministrasikan program kaderisasi tingkat kecamatan, menyusun database kader, serta mendukung pelaksanaan pelatihan dan pendampingan anggota.'
+  },
+  {
+    date: '2022 – 2024',
+    title: 'Wakil Ketua',
+    place: 'IPNU PR Suwawal Timur',
+    text: 'Mendampingi ketua dalam mengoordinasikan program kerja pimpinan ranting, menggerakkan partisipasi anggota, serta menjaga sinergi kegiatan kepemudaan di tingkat desa.'
   },
 ];
 const software = [
@@ -50,7 +74,7 @@ function MediaImage({ src, alt, className = '', priority = false, ...props }) {
     setState(img?.complete ? (img.naturalWidth ? 'loaded' : 'error') : 'loading');
   }, [src]);
   return <span className={`media-image ${state} ${className}`}>
-    {state === 'error' && <span className="image-fallback"><span className="display">G.</span><span>Pratinjau tidak tersedia</span></span>}
+    {state === 'error' && <span className="image-fallback"><span className="display">R.</span><span>Pratinjau tidak tersedia</span></span>}
     <img ref={imgRef} src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} width="960" height="600" onLoad={() => setState('loaded')} onError={() => setState('error')} {...props} />
   </span>;
 }
@@ -66,7 +90,7 @@ function Magnetic({ children, className = '', ...props }) {
   }} onPointerLeave={() => { x.set(0); y.set(0); }} {...props}>{children}</motion.a>;
 }
 
-function Header({ enabled, onToggle }) {
+function Header({ enabled, onToggle, musicOn, onToggleMusic }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('home');
   useEffect(() => {
@@ -79,12 +103,11 @@ function Header({ enabled, onToggle }) {
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, []);
   return <header className="site-header">
-    <a className="wordmark" href="#home" aria-label="Gilang, beranda">GILANG<span>®</span></a>
+    <a className="wordmark" href="#home" aria-label="Randy Eka Saputra, beranda">RANDY<span>®</span></a>
     <nav className="desktop-nav" aria-label="Navigasi utama">{[['portfolio', 'Karya'], ['about', 'Tentang'], ['experience', 'Perjalanan'], ['contact', 'Kontak']].map(([id, label]) => <a key={id} href={`#${id}`} className={active === id ? 'active' : ''}>{label}</a>)}</nav>
-    <div className="header-actions"><button className="motion-toggle" onClick={onToggle} aria-label={enabled ? 'Jeda animasi' : 'Aktifkan animasi'} aria-pressed={!enabled}>{enabled ? <Pause size={13} /> : <Play size={13} />}<span>Motion {enabled ? 'on' : 'off'}</span></button><a className="header-contact" href="#contact">Let’s talk <ArrowUpRight size={16} /></a><button className="menu-toggle icon-button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Tutup menu' : 'Buka menu'}>{open ? <X /> : <Menu />}</button></div>
+    <div className="header-actions"><button className="motion-toggle" onClick={onToggleMusic} aria-label={musicOn ? 'Matikan musik' : 'Putar musik'} aria-pressed={musicOn}>{musicOn ? <Volume2 size={13} /> : <VolumeX size={13} />}<span>Music {musicOn ? 'on' : 'off'}</span></button><button className="motion-toggle" onClick={onToggle} aria-label={enabled ? 'Jeda animasi' : 'Aktifkan animasi'} aria-pressed={!enabled}>{enabled ? <Pause size={13} /> : <Play size={13} />}<span>Motion {enabled ? 'on' : 'off'}</span></button><a className="header-contact" href="#contact">Let’s talk <ArrowUpRight size={16} /></a><button className="menu-toggle icon-button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Tutup menu' : 'Buka menu'}>{open ? <X /> : <Menu />}</button></div>
     <AnimatePresence>{open && <motion.nav id="mobile-menu" className="mobile-menu" aria-label="Navigasi mobile" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
       {[['home', 'Beranda'], ['portfolio', 'Karya'], ['about', 'Tentang'], ['experience', 'Perjalanan'], ['contact', 'Kontak']].map(([id, label], i) => <a key={id} href={`#${id}`} onClick={() => setOpen(false)}><span>0{i + 1}</span>{label}<ArrowUpRight size={18} /></a>)}
-      <a href="./Asset/cv/Gilang_Ryan_Eka_Putra_CV.pdf" download="CV_Gilang_Ryan_Eka_Putra.pdf" onClick={() => setOpen(false)}><span>06</span>Unduh CV<Download size={18} /></a>
     </motion.nav>}</AnimatePresence>
   </header>;
 }
@@ -100,15 +123,14 @@ function Hero({ onProject }) {
   return <section id="home" className="hero" ref={ref}>
     <div className="hero-top"><span>SOFTWARE ENGINEER /<br/><span className="muted">UI/UX DESIGNER</span></span><span className="availability"><i />AVAILABLE FOR COLLABORATION</span></div>
     <motion.div className="hero-title display" aria-hidden="true" style={enabled ? { y: titleY } : {}} initial={enabled ? { clipPath: 'inset(0 0 100% 0)' } : false} animate={{ clipPath: 'inset(0 0 0% 0)' }} transition={{ duration: 1.4, ease: EASE }}>PORTOFOLIO</motion.div>
-    <motion.div className="hero-portrait" style={enabled ? { y: portraitY, scale: portraitScale } : {}} initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay: 0.2 }}><img src="./Asset/img/gueh.png" alt="Gilang Ryan Eka Putra" width="1024" height="1536" fetchPriority="high" /></motion.div>
+    <motion.div className="hero-portrait" style={enabled ? { y: portraitY, scale: portraitScale } : {}} initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay: 0.2 }}><img src="./Asset/img/gue.png" alt="Randy Eka Saputra" width="1024" height="1536" fetchPriority="high" /></motion.div>
     <motion.div className="hero-intro" style={enabled ? { y: copyY } : {}} initial={enabled ? { opacity: 0, x: -35 } : false} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, delay: 0.35, ease: EASE }}>
-      <p className="handwriting">Hello, I’m</p><h1 className="display">GILANG<span>.</span></h1><p className="hero-role">SOFTWARE ENGINEER &<br />UI/UX DESIGNER</p><p className="hero-description">Architect. Code. Deploy. Repeat.<br />Saya mengubah ide menjadi solusi digital yang nyata dan terstruktur.</p>
+      <p className="handwriting">Hello, I’m</p><h1 className="display">RANDY<span>.</span></h1><p className="hero-role">SOFTWARE ENGINEER &<br />UI/UX DESIGNER</p><p className="hero-description">Architect. Code. Deploy. Repeat.<br />Saya mengubah ide menjadi solusi digital yang nyata dan terstruktur.</p>
       <Magnetic href="#portfolio" className="primary-link">Lihat karya saya <ArrowDown size={17}/></Magnetic>
-      <span className="hero-location"><MapPin size={12} /> BONE, INDONESIA</span>
+      <span className="hero-location"><MapPin size={12} /> JEPARA, JAWA TENGAH</span>
     </motion.div>
     <motion.div className="hero-side" initial={enabled ? { opacity: 0, x: 30 } : false} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1, delay: 0.55, ease: EASE }}>
       <div className="hero-manifesto"><span className="crosshair" aria-hidden="true">✳</span><p>Every code.<br />A different dimension.</p></div>
-      <a className="text-link" href="./Asset/cv/Gilang_Ryan_Eka_Putra_CV.pdf" download="CV_Gilang_Ryan_Eka_Putra.pdf">UNDUH RESUME / CV <Download size={15}/></a>
     </motion.div>
     <div className="hero-bottom"><span className="hero-scroll">SCROLL TO DISCOVER <ArrowDown size={13}/></span><span className="edition">SELECTED WORK / 2024–2026</span></div>
   </section>;
@@ -193,7 +215,7 @@ function Breakdown() {
 
 function About() {
   return <section id="about" className="about section-wrap">
-    <Reveal className="about-lead"><div><span className="eyebrow">02 / BEHIND THE SCREENS</span><h2 className="display">BUKAN SEKADAR KODE.<br/>TAPI CARA <span className="accent">BERKARYA.</span></h2></div><p>I am an Informatics graduate with a strong interest in software development, especially Web Development and Android Development. I enjoy learning new technologies.</p></Reveal>
+    <Reveal className="about-lead"><div><span className="eyebrow">02 / BEHIND THE SCREENS</span><h2 className="display">BUKAN SEKADAR KODE.<br/>TAPI CARA <span className="accent">BERKARYA.</span></h2></div><p>Belajar untuk maju, berorganisasi untuk kuat, beraksi untuk perubahan.</p></Reveal>
     <div className="studio-grid">
       <Reveal className="education-panel">
         <h3 className="panel-heading">EDUCATION & SKILLS</h3>
@@ -219,7 +241,7 @@ function About() {
       <Reveal className="quote-panel">
         <span className="quote-mark display">“</span>
         <blockquote>Dari Sebuah Kode,<br/><em>Sampai Visual<br/>Yang Keren.</em></blockquote>
-        <span className="handwriting">Gilang</span>
+        <span className="handwriting">Randy</span>
         <div className="quote-bottom">ARCHITECT. CODE.<br/>DEPLOY. REPEAT.<span className="quote-symbol" aria-hidden="true">✳</span></div>
       </Reveal>
     </div>
@@ -352,10 +374,10 @@ function Journey({ onProject }) {
   const [open, setOpen] = useState(0);
   return <section id="experience" className="journey section-wrap">
     <WaveCanvas />
-    <Reveal className="section-heading"><div><span className="eyebrow">03 / THE JOURNEY</span><h2>TERUS BERGERAK. TERUS BERKARYA<span className="accent">.</span></h2></div></Reveal>
+    <Reveal className="section-heading"><div><span className="eyebrow">03 / PENGALAMAN ORGANISASI</span><h2>TERUS BERGERAK. TERUS BERKARYA<span className="accent">.</span></h2></div></Reveal>
     <div className="journey-grid">
       <div className="experience-list">
-        {experiences.map((job, i) => <Reveal className={`experience-row ${open === i ? 'is-open' : ''}`} key={job.title}>
+        {experiences.map((job, i) => <Reveal className={`experience-row ${open === i ? 'is-open' : ''}`} key={`${job.date}-${job.title}`}>
           <button aria-expanded={open === i} aria-controls={`job-${i}`} onClick={() => setOpen(open === i ? null : i)}>
             <span className="experience-date">{job.date}</span>
             <span><h3>{job.title}</h3><span className="experience-place">{job.place}</span></span>
@@ -367,7 +389,7 @@ function Journey({ onProject }) {
         </Reveal>)}
       </div>
       <Reveal className="journey-portrait" delay={0.15}>
-        <img src="./Asset/img/gueh.png" alt="Gilang Ryan Eka Putra" width="480" height="640" loading="lazy" />
+        <img src="./Asset/img/gue.png" alt="Randy Eka Saputra" width="480" height="640" loading="lazy" />
       </Reveal>
     </div>
   </section>;
@@ -378,8 +400,8 @@ function Contact({ onProject }) {
   const send = e => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    const text = `Halo Gilang, saya ${data.get('name')}.\n\nJenis proyek: ${data.get('type')}\n${data.get('message')}`;
-    window.open(`https://wa.me/6289674547361?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    const text = `Halo Randy, saya ${data.get('name')}.\n\nJenis proyek: ${data.get('type')}\n${data.get('message')}`;
+    window.open(`https://wa.me/6282244482470?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     setSent(true);
   };
   return <section id="contact" className="contact section-wrap">
@@ -388,16 +410,16 @@ function Contact({ onProject }) {
         <span className="eyebrow">04 / YOUR NEXT STORY</span>
         <h2 className="display">LET’S WORK<br/>TOGETHER<span className="accent">.</span></h2>
         <p>Punya ide atau proyek perangkat lunak yang ingin diwujudkan?<br/>Mari buat sistem yang andal dan antarmuka yang berdampak.</p>
-        <Magnetic href="https://wa.me/6289674547361" target="_blank" rel="noopener noreferrer" className="contact-cta">
+        <Magnetic href="https://wa.me/6282244482470" target="_blank" rel="noopener noreferrer" className="contact-cta">
           <span className="round-arrow"><ArrowUpRight size={21}/></span>MULAI PERCAKAPAN
         </Magnetic>
       </Reveal>
       <Reveal className="contact-links" delay={0.1}>
-        <a href="mailto:gilangryan.ken@gmail.com"><Mail/><span><small>EMAIL</small>gilangryan.ken@gmail.com</span><ArrowUpRight size={16}/></a>
-        <a href="https://github.com/itslangz" target="_blank" rel="noopener noreferrer"><Github/><span><small>GITHUB</small>github.com/itslangz</span><ArrowUpRight size={16}/></a>
-        <a href="https://www.instagram.com/laaanggz_/" target="_blank" rel="noopener noreferrer"><Instagram/><span><small>INSTAGRAM</small>@laaanggz_</span><ArrowUpRight size={16}/></a>
-        <a href="tel:+6289674547361"><Phone/><span><small>PHONE / WHATSAPP</small>+62 896-7454-7361</span><ArrowUpRight size={16}/></a>
-        <div><MapPin/><span><small>BASED IN</small>Bone, Indonesia</span></div>
+        <a href="mailto:randyekasaputra250904@gmail.com"><Mail/><span><small>EMAIL</small>randyekasaputra250904@gmail.com</span><ArrowUpRight size={16}/></a>
+        <a href="https://github.com/randyekasaputra" target="_blank" rel="noopener noreferrer"><Github/><span><small>GITHUB</small>github.com/randyekasaputra</span><ArrowUpRight size={16}/></a>
+        <a href="https://www.instagram.com/randyyy_es/" target="_blank" rel="noopener noreferrer"><Instagram/><span><small>INSTAGRAM</small>@randyyy_es</span><ArrowUpRight size={16}/></a>
+        <a href="tel:+6282244482470"><Phone/><span><small>PHONE / WHATSAPP</small>+62 822-4448-2470</span><ArrowUpRight size={16}/></a>
+        <div><MapPin/><span><small>BASED IN</small>Jepara, Jawa Tengah</span></div>
       </Reveal>
     </div>
     <Reveal>
@@ -525,18 +547,95 @@ function ProjectDialog({ project, onClose }) {
 function App() {
   const reduced = useReducedMotion();
   const [motionOn, setMotionOn] = useState(() => { try { return localStorage.getItem('renando-motion') !== 'off'; } catch { return true; } });
+  const [musicOn, setMusicOn] = useState(false);
+  const ytPlayerRef = useRef(null);
+  const ytReadyRef = useRef(false);
+  const userPausedRef = useRef(false);
+  const pendingPlayRef = useRef(false);
   const enabled = motionOn && !reduced;
   const [project, setProject] = useState(null);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 100, damping: 28, restDelta: 0.001 });
   useEffect(() => { document.documentElement.dataset.motion = enabled ? 'on' : 'off'; }, [enabled]);
+  useEffect(() => {
+    const VIDEO_ID = 'iLOq3u5LH0U';
+    const initPlayer = () => {
+      if (!window.YT?.Player || ytPlayerRef.current) return;
+      ytPlayerRef.current = new window.YT.Player('yt-music-player', {
+        videoId: VIDEO_ID,
+        playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: VIDEO_ID, playsinline: 1, rel: 0 },
+        events: {
+          onReady: e => {
+            ytReadyRef.current = true;
+            e.target.setVolume(45);
+            if (pendingPlayRef.current && !userPausedRef.current) {
+              e.target.playVideo();
+            }
+          },
+          onStateChange: e => {
+            if (e.data === window.YT.PlayerState.PLAYING) setMusicOn(true);
+            else if (e.data === window.YT.PlayerState.PAUSED || e.data === window.YT.PlayerState.ENDED) setMusicOn(false);
+          }
+        }
+      });
+    };
+    if (window.YT?.Player) {
+      initPlayer();
+    } else {
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof prevReady === 'function') prevReady();
+        initPlayer();
+      };
+      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+      }
+    }
+    const startOnInteract = () => {
+      if (userPausedRef.current) return;
+      pendingPlayRef.current = true;
+      if (ytReadyRef.current && ytPlayerRef.current?.playVideo) {
+        ytPlayerRef.current.playVideo();
+      }
+    };
+    window.addEventListener('pointerdown', startOnInteract, { once: true });
+    window.addEventListener('keydown', startOnInteract, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', startOnInteract);
+      window.removeEventListener('keydown', startOnInteract);
+    };
+  }, []);
+  const toggleMusic = () => {
+    const p = ytPlayerRef.current;
+    if (!p || !ytReadyRef.current) {
+      userPausedRef.current = false;
+      pendingPlayRef.current = true;
+      return;
+    }
+    if (musicOn) {
+      userPausedRef.current = true;
+      pendingPlayRef.current = false;
+      p.pauseVideo();
+      setMusicOn(false);
+    } else {
+      userPausedRef.current = false;
+      pendingPlayRef.current = true;
+      p.playVideo();
+      setMusicOn(true);
+    }
+  };
   const toggle = () => { setMotionOn(!motionOn); try { localStorage.setItem('renando-motion', motionOn ? 'off' : 'on'); } catch {} };
   const close = React.useCallback(() => setProject(null), []);
   return <MotionContext.Provider value={enabled}>
     <MotionConfig reducedMotion={enabled ? 'user' : 'always'} transition={{ ease: EASE }}>
+      <div style={{ position: 'fixed', width: 1, height: 1, opacity: 0, pointerEvents: 'none', left: -9999 }} aria-hidden="true">
+        <div id="yt-music-player" />
+      </div>
       <a className="skip-link" href="#portfolio">Lewati ke karya</a>
       <motion.div className="reading-progress" style={{ scaleX: enabled ? progress : scrollYProgress }}/>
-      <Header enabled={enabled} onToggle={toggle}/>
+      <Header enabled={enabled} onToggle={toggle} musicOn={musicOn} onToggleMusic={toggleMusic}/>
       <main>
         <Hero onProject={setProject}/>
         <Portfolio onProject={setProject}/>
@@ -545,11 +644,11 @@ function App() {
         <Contact onProject={setProject}/>
       </main>
       <footer className="footer">
-        <a className="wordmark" href="#home">GILANG<span>®</span></a>
-        <span>© {new Date().getFullYear()} GILANG. ARCHITECT. CODE. DEPLOY. REPEAT.</span>
+        <a className="wordmark" href="#home">RANDY<span>®</span></a>
+        <span>© {new Date().getFullYear()} RANDY EKA SAPUTRA. ARCHITECT. CODE. DEPLOY. REPEAT.</span>
         <div>
-          <a href="https://github.com/itslangz" target="_blank" rel="noopener noreferrer" aria-label="GitHub itslangz"><Github size={17}/></a>
-          <a href="https://www.instagram.com/laaanggz_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram laaanggz_"><Instagram size={17}/></a>
+          <a href="https://github.com/randyekasaputra" target="_blank" rel="noopener noreferrer" aria-label="GitHub randyekasaputra"><Github size={17}/></a>
+          <a href="https://www.instagram.com/randyyy_es/" target="_blank" rel="noopener noreferrer" aria-label="Instagram randyyy_es"><Instagram size={17}/></a>
           <a href="#home" aria-label="Kembali ke atas"><ArrowUpRight size={18}/></a>
         </div>
       </footer>
